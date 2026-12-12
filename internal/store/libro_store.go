@@ -33,11 +33,14 @@ func (s *store) GetAll() ([]*model.Libro, error) {
 
 	var libros []*model.Libro
 	for rows.Next() {
-		var b *model.Libro
+		b := model.Libro{}
 		if err := rows.Scan(&b.Id, &b.Titulo, &b.Autor); err != nil {
 			return nil, err
 		}
-		libros = append(libros, b)
+		libros = append(libros, &b)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
 	}
 
 	return libros, nil
@@ -46,14 +49,14 @@ func (s *store) GetAll() ([]*model.Libro, error) {
 func (s *store) GetById(id int) (*model.Libro, error) {
 	q := `SELECT id, title, author FROM books WHERE id = ?`
 
-	var b *model.Libro
+	b := model.Libro{}
 
 	err := s.db.QueryRow(q, id).Scan(&b.Id, &b.Titulo, &b.Autor)
 	if err != nil {
 		return nil, err
 	}
 
-	return b, nil
+	return &b, nil
 }
 
 func (s *store) Create(libro *model.Libro) (*model.Libro, error) {
